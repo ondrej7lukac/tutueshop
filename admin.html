@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel - TUTU STORE</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        /* Admin Page Specific Styles */
+        body {
+            background: #c4d7ed;
+            padding: 20px;
+        }
+        
+        .admin-page-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: #fffbe0;
+            border: 6px solid #000;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 0 20px rgba(0,0,0,0.3);
+        }
+        
+        .admin-header {
+            background: #24528b;
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .admin-header h1 {
+            margin: 0;
+            font-size: 2em;
+        }
+        
+        .admin-nav {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+        
+        .admin-nav a {
+            padding: 10px 20px;
+            background: #6B46C1;
+            color: white;
+            text-decoration: none;
+            border: 3px solid #000;
+            border-radius: 8px;
+            font-weight: bold;
+            transition: background 0.2s;
+        }
+        
+        .admin-nav a:hover {
+            background: #7c3aed;
+        }
+        
+        .admin-section {
+            background: white;
+            border: 3px solid #000;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .admin-section h2 {
+            margin-top: 0;
+            color: #24528b;
+            border-bottom: 3px solid #24528b;
+            padding-bottom: 10px;
+        }
+        
+        #admin-panel {
+            position: relative;
+            right: auto;
+            width: 100%;
+            height: auto;
+            background: transparent;
+            border: none;
+            box-shadow: none;
+            z-index: 1;
+        }
+        
+        #admin-panel.open {
+            right: auto;
+        }
+        
+        #admin-overlay {
+            display: none !important;
+        }
+        
+        /* Ensure form section is visible */
+        #admin-form-section {
+            display: block !important;
+            visibility: visible !important;
+        }
+        
+        #admin-products-container {
+            margin-top: 20px;
+        }
+        
+        /* Ensure category fields show properly */
+        .admin-category-fields.active {
+            display: block !important;
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-page-container">
+        <div class="admin-header">
+            <h1>🔧 AdMiN PaNeL 🔧</h1>
+            <div>
+                <a href="/" style="background: #f64b23; padding: 10px 20px; color: white; text-decoration: none; border: 3px solid #000; border-radius: 8px; font-weight: bold;">← BaCk To ShOp</a>
+            </div>
+        </div>
+        
+        <div class="admin-nav">
+            <a href="#products">📦 PrOdUcTs</a>
+            <a href="#promocodes">🎫 PrOmO CoDeS</a>
+        </div>
+        
+        <!-- Products Section -->
+        <div id="products" class="admin-section">
+            <h2>📦 PrOdUcT MaNaGeMeNt</h2>
+            
+            <!-- Admin Panel Content (from index.html) -->
+            <div id="admin-panel" class="open">
+                <div id="admin-content">
+                    <div id="admin-category-selector">
+                        <h3>SeLeCt CaTeGoRy:</h3>
+                        <div class="admin-category-buttons">
+                            <button class="admin-category-btn active" data-category="coffee">☕ CoFfEe</button>
+                            <button class="admin-category-btn" data-category="music">🎵 MuSiC</button>
+                            <button class="admin-category-btn" data-category="fashion">👕 FaShIoN</button>
+                            <button class="admin-category-btn" data-category="arts">🎨 ArTs</button>
+                            <button class="admin-category-btn" data-category="crafts">✂️ CrAfTs</button>
+                        </div>
+                    </div>
+                    
+                    <!-- Product Form Section -->
+                    <div id="admin-form-section">
+                        <h3 id="admin-form-title">➕ AdD nEw PrOdUcT</h3>
+                        <form id="admin-product-form">
+                            <div class="admin-form-group">
+                                <label>PrOdUcT nAmE:</label>
+                                <input type="text" id="admin-name" required placeholder="Product name">
+                            </div>
+                            
+                            <div class="admin-form-group">
+                                <label>📷 PrOdUcT iMaGe:</label>
+                                <input type="file" id="admin-image-file" accept="image/*">
+                                <div id="admin-image-preview" style="margin-top:10px;display:none;">
+                                    <img id="admin-preview-img" style="max-width:200px;max-height:200px;border:2px solid #7ca0c7;border-radius:4px;">
+                                </div>
+                                <div style="margin-top:10px;font-size:0.9em;color:#666;">Or use image URL:</div>
+                                <input type="url" id="admin-image-url" placeholder="https://... (optional if uploading file)">
+                            </div>
+                            
+                            <div class="admin-form-group">
+                                <label>DeScRiPtIoN:</label>
+                                <input type="text" id="admin-description" placeholder="Short description">
+                            </div>
+                            
+                            <div class="admin-form-group">
+                                <label>PrIcE (CZK):</label>
+                                <input type="number" id="admin-price" step="1" required placeholder="e.g., 480" min="0">
+                            </div>
+                            
+                            <!-- Coffee specific fields -->
+                            <div class="admin-category-fields active" data-category="coffee">
+                                <div class="admin-form-group">
+                                    <label>RoAsTeRy:</label>
+                                    <input type="text" id="admin-roastery" placeholder="e.g., BeBerry Coffee">
+                                </div>
+                                
+                                <div class="admin-form-group">
+                                    <label>CoFfEe OrIgIn:</label>
+                                    <input type="text" id="admin-origin" placeholder="e.g., Honduras">
+                                </div>
+                                
+                                <div class="admin-form-group">
+                                    <label>ReGiOn:</label>
+                                    <input type="text" id="admin-region" placeholder="e.g., El Paraiso">
+                                </div>
+                                
+                                <div class="admin-form-group">
+                                    <label>VaRiEtY:</label>
+                                    <input type="text" id="admin-variety" placeholder="e.g., Yellow Catuai">
+                                </div>
+                                
+                                <div class="admin-form-group">
+                                    <label>RoAsT TyPe:</label>
+                                    <input type="text" id="admin-roast-type" placeholder="e.g., Espresso">
+                                </div>
+                                
+                                <div class="admin-form-group">
+                                    <label>PrOcEsS:</label>
+                                    <input type="text" id="admin-process" placeholder="e.g., Natural">
+                                </div>
+                                
+                                <div class="admin-form-group">
+                                    <label>FlAvOuR PrOfIlE:</label>
+                                    <input type="text" id="admin-flavour" placeholder="e.g., Milk chocolate, Cashew, Dried cranberries">
+                                </div>
+                                
+                                <div class="admin-form-group">
+                                    <label>RoAsT LeVeL:</label>
+                                    <input type="text" id="admin-roast-level" placeholder="e.g., Light Roast">
+                                </div>
+                                
+                                <div class="admin-form-group">
+                                    <label>BrEwInG MeThOd:</label>
+                                    <input type="text" id="admin-brewing" placeholder="e.g., Espresso">
+                                </div>
+                                
+                                <div class="admin-form-group">
+                                    <label>PaCkAgE SiZe:</label>
+                                    <input type="text" id="admin-package-size" placeholder="e.g., 250g">
+                                </div>
+                                
+                                <div class="admin-form-group">
+                                    <label>AbOuT CoFfEe (detailed description):</label>
+                                    <textarea id="admin-about-coffee" rows="6" placeholder="e.g., To find the origin of this festive lot, we travel to the Colombian region of Risaralda..."></textarea>
+                                </div>
+                                
+                                <div class="admin-form-group">
+                                    <label>AbOuT RoAsTeRy:</label>
+                                    <textarea id="admin-about-roastery" rows="6" placeholder="e.g., BeBerry Coffee is Czech roastery founded by Thomas Laca..."></textarea>
+                                </div>
+                                
+                                <div class="admin-form-group">
+                                    <label>AlTiTuDe:</label>
+                                    <input type="text" id="admin-altitude" placeholder="e.g., 1,400 meters above sea level">
+                                </div>
+                                
+                                <div class="admin-form-group">
+                                    <label>PrOcEsSiNg StAtIoN:</label>
+                                    <input type="text" id="admin-processing-station" placeholder="e.g., Finca Milan">
+                                </div>
+                            </div>
+                            
+                            <!-- Music specific fields -->
+                            <div class="admin-category-fields" data-category="music">
+                                <div class="admin-form-group">
+                                    <label>TrAcK TiTlE (official name, correct spelling):</label>
+                                    <input type="text" id="admin-track-title" placeholder="e.g., Bohemian Rhapsody">
+                                    <small style="color:#666;font-size:0.85em;">Official track name with correct spelling</small>
+                                </div>
+                                
+                                <div class="admin-form-group">
+                                    <label>ArTiSt NaMe(s) (main artist):</label>
+                                    <input type="text" id="admin-artist-name" name="admin-artist-name" placeholder="e.g., Queen">
+                                </div>
+                                
+                                <div class="admin-form-group">
+                                    <label>FeAtUrEd ArTiSt(s) (if any):</label>
+                                    <input type="text" id="admin-featured-artists" placeholder="e.g., David Bowie">
+                                    <small style="color:#666;font-size:0.85em;">Separate multiple artists with commas</small>
+                                </div>
+                                
+                                <div class="admin-form-group">
+                                    <label>ReLeAsE DaTe:</label>
+                                    <input type="date" id="admin-release-date">
+                                </div>
+                                
+                                <div class="admin-form-group">
+                                    <label>ReCoRd LaBeL:</label>
+                                    <input type="text" id="admin-record-label" placeholder="e.g., EMI Records">
+                                    <small style="color:#666;font-size:0.85em;">Or mark as "Independent" or "Self-released"</small>
+                                </div>
+                                
+                                <div class="admin-form-group">
+                                    <label>GeNrE:</label>
+                                    <input type="text" id="admin-genre" placeholder="e.g., Rock">
+                                </div>
+                                
+                                <div class="admin-form-group">
+                                    <label>SuBgEnRe:</label>
+                                    <input type="text" id="admin-subgenre" placeholder="e.g., Progressive Rock">
+                                </div>
+                                
+                                <div class="admin-form-group">
+                                    <label>TrAcK DeScRiPtIoN / MoOd / StOrY:</label>
+                                    <textarea id="admin-track-description" rows="5" placeholder="Describe the track's mood, story, or any relevant information..."></textarea>
+                                </div>
+                                
+                                <div class="admin-form-group">
+                                    <label>KeYwOrDs / TaGs:</label>
+                                    <input type="text" id="admin-keywords" placeholder="e.g., epic, ballad, classic, 70s">
+                                    <small style="color:#666;font-size:0.85em;">Separate keywords with commas</small>
+                                </div>
+                                
+                                <div class="admin-form-group">
+                                    <label>🎵 MuSiC SoUrCe:</label>
+                                    <div style="margin-top:10px;">
+                                        <label style="display:inline-block;margin-right:20px;">
+                                            <input type="radio" name="music-source" value="youtube" checked> YouTube
+                                        </label>
+                                        <label style="display:inline-block;margin-right:20px;">
+                                            <input type="radio" name="music-source" value="soundcloud"> SoUnDcLoUd
+                                        </label>
+                                        <label style="display:inline-block;">
+                                            <input type="radio" name="music-source" value="upload"> Upload Own Music
+                                        </label>
+                                    </div>
+                                </div>
+                                
+                                <div id="music-youtube-section">
+                                    <div class="admin-form-group">
+                                        <label>YoUtUbE ViDeO Id:</label>
+                                        <input type="text" id="admin-youtube-id" placeholder="e.g., dQw4w9WgXcQ">
+                                        <small style="color:#666;font-size:0.85em;">Only the video ID from YouTube URL (e.g., from https://www.youtube.com/watch?v=dQw4w9WgXcQ)</small>
+                                    </div>
+                                </div>
+                                
+                                <div id="music-soundcloud-section" style="display:none;">
+                                    <div class="admin-form-group">
+                                        <label>SoUnDcLoUd TrAcK UrL:</label>
+                                        <input type="text" id="admin-soundcloud-url" placeholder="e.g., https://soundcloud.com/user/track-name">
+                                        <small style="color:#666;font-size:0.85em;">Full SoundCloud track URL (e.g., https://soundcloud.com/artist/track-name)</small>
+                                    </div>
+                                </div>
+                                
+                                <div id="music-upload-section" style="display:none;">
+                                    <div class="admin-form-group">
+                                        <label>📁 UpLoAd MuSiC FiLe:</label>
+                                        <input type="file" id="admin-music-file" accept="audio/*">
+                                        <small style="color:#666;font-size:0.85em;">Supported formats: MP3, WAV, OGG, M4A, AAC</small>
+                                        <div id="admin-music-preview" style="margin-top:10px;display:none;">
+                                            <audio id="admin-preview-audio" controls style="width:100%;max-width:400px;"></audio>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Fashion, Arts, Crafts fields (can be empty for now) -->
+                            <div class="admin-category-fields" data-category="fashion"></div>
+                            <div class="admin-category-fields" data-category="arts"></div>
+                            <div class="admin-category-fields" data-category="crafts"></div>
+                            
+                            <div class="admin-form-actions">
+                                <button type="submit" id="admin-submit">AdD PrOdUcT</button>
+                                <button type="button" id="admin-cancel-edit" style="display:none;">CaNcEl EdIt</button>
+                            </div>
+                        </form>
+                    </div>
+                    
+                    <div id="admin-products-list">
+                        <h3 id="admin-products-title">📋 ExIsTiNg PrOdUcTs</h3>
+                        <div id="admin-products-container"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Promo Codes Section -->
+        <div id="promocodes" class="admin-section">
+            <h2>🎫 PrOmO CoDe MaNaGeMeNt</h2>
+            <div id="admin-promocodes-section">
+                <h3 id="admin-promocodes-title">🎟️ PrOmO CoDeS MaNaGeMeNt 🎟️</h3>
+                <div style="margin-bottom:20px;">
+                    <button id="admin-promocode-add-btn" onclick="if(typeof window.showPromoCodeForm === 'function') { window.showPromoCodeForm(); } else { var form = document.getElementById('admin-promocode-form-container'); if(form) form.style.display = 'block'; } return false;" style="padding:10px 20px;background:#6B46C1;color:white;border:3px solid #000;border-radius:8px;cursor:pointer;font-weight:bold;font-family:inherit;">➕ AdD nEw PrOmO CoDe</button>
+                </div>
+                
+                <!-- Promo Code Form -->
+                <div id="admin-promocode-form-container" style="display:none;background:#fffbe0;border:3px solid #24528b;border-radius:8px;padding:20px;margin-bottom:20px;">
+                    <h4 id="admin-promocode-form-title">➕ AdD nEw PrOmO CoDe</h4>
+                    <form id="admin-promocode-form">
+                        <div class="admin-form-group">
+                            <label>CoDe:</label>
+                            <input type="text" id="admin-promocode-code" required placeholder="e.g., SAVE20" style="text-transform:uppercase;">
+                        </div>
+                        
+                        <div class="admin-form-group">
+                            <label>DiScOuNt TyPe:</label>
+                            <select id="admin-promocode-discount-type" required style="padding:8px;border:2px solid #24528b;border-radius:4px;font-family:inherit;width:100%;">
+                                <option value="percentage">PeRcEnTaGe (%)</option>
+                                <option value="fixed">FiXeD aMoUnT ($)</option>
+                            </select>
+                        </div>
+                        
+                        <div class="admin-form-group">
+                            <label>DiScOuNt VaLuE:</label>
+                            <input type="number" id="admin-promocode-discount-value" step="0.01" required placeholder="e.g., 20 (for 20% or $20)" min="0">
+                        </div>
+                        
+                        <div class="admin-form-group">
+                            <label>MiN PuRcHaSe ($):</label>
+                            <input type="number" id="admin-promocode-min-purchase" step="0.01" placeholder="0 (no minimum)" min="0">
+                        </div>
+                        
+                        <div class="admin-form-group">
+                            <label>MaX DiScOuNt ($):</label>
+                            <input type="number" id="admin-promocode-max-discount" step="0.01" placeholder="(no max, only for percentage)" min="0">
+                            <small style="color:#666;font-size:0.85em;">Only applies to percentage discounts</small>
+                        </div>
+                        
+                        <div class="admin-form-group">
+                            <label>StArT dAtE:</label>
+                            <input type="datetime-local" id="admin-promocode-start-date">
+                            <small style="color:#666;font-size:0.85em;">Leave empty for no start date</small>
+                        </div>
+                        
+                        <div class="admin-form-group">
+                            <label>EnD dAtE:</label>
+                            <input type="datetime-local" id="admin-promocode-end-date">
+                            <small style="color:#666;font-size:0.85em;">Leave empty for no expiration</small>
+                        </div>
+                        
+                        <div class="admin-form-group">
+                            <label>UsAgE LiMiT:</label>
+                            <input type="number" id="admin-promocode-usage-limit" placeholder="(unlimited)" min="1">
+                            <small style="color:#666;font-size:0.85em;">Maximum number of times this code can be used</small>
+                        </div>
+                        
+                        <div class="admin-form-group">
+                            <label>DeScRiPtIoN:</label>
+                            <textarea id="admin-promocode-description" rows="3" placeholder="Optional description"></textarea>
+                        </div>
+                        
+                        <div class="admin-form-group">
+                            <label>
+                                <input type="checkbox" id="admin-promocode-active" checked> AcTiVe
+                            </label>
+                        </div>
+                        
+                        <div style="display:flex;gap:10px;">
+                            <button type="submit" id="admin-promocode-submit" style="padding:10px 20px;background:#6B46C1;color:white;border:3px solid #000;border-radius:8px;cursor:pointer;font-weight:bold;font-family:inherit;">SaVe PrOmO CoDe</button>
+                            <button type="button" id="admin-promocode-cancel" style="padding:10px 20px;background:#f64b23;color:white;border:3px solid #000;border-radius:8px;cursor:pointer;font-weight:bold;font-family:inherit;">CaNcEl</button>
+                        </div>
+                    </form>
+                </div>
+                
+                <!-- Promo Codes List -->
+                <div id="admin-promocodes-container"></div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Set up script loading detection
+        window.scriptJsLoaded = false;
+        window.scriptJsCheckInterval = null;
+        
+        // Function to check if script.js is loaded by checking for its functions
+        function checkScriptLoaded() {
+            const hasFunctions = typeof window.switchCategory === 'function' && typeof window.initCategoryButtons === 'function';
+            if (hasFunctions) {
+                window.scriptJsLoaded = true;
+                if (window.scriptJsCheckInterval) {
+                    clearInterval(window.scriptJsCheckInterval);
+                    window.scriptJsCheckInterval = null;
+                }
+            }
+            return hasFunctions;
+        }
+        
+        // Start checking immediately
+        window.scriptJsCheckInterval = setInterval(checkScriptLoaded, 50);
+        
+        // Add error handler to catch script.js loading errors
+        window.addEventListener('error', function(e) {
+            if (e.filename && e.filename.includes('script.js')) {
+                console.error('Error in script.js:', e.message, 'at line', e.lineno);
+            }
+        }, true);
+    </script>
+    <!-- Define category functions directly in admin.html first, before script.js -->
+    <script>
+        // Define category switching functions immediately - these work independently
+        if (typeof window.switchCategory !== 'function') {
+            window.switchCategory = function(category) {
+                // Update active button
+                const buttons = document.querySelectorAll('.admin-category-btn');
+                buttons.forEach(btn => {
+                    btn.classList.remove('active');
+                    if (btn.getAttribute('data-category') === category) {
+                        btn.classList.add('active');
+                    }
+                });
+                
+                // Show/hide category-specific fields
+                const categoryFields = document.querySelectorAll('.admin-category-fields');
+                categoryFields.forEach(field => {
+                    const fieldCategory = field.getAttribute('data-category');
+                    field.classList.remove('active');
+                    if (fieldCategory === category) {
+                        field.classList.add('active');
+                        // Enable inputs in active category
+                        field.querySelectorAll('input, textarea, select').forEach(input => {
+                            input.disabled = false;
+                        });
+                    } else {
+                        // Disable inputs in inactive categories
+                        field.querySelectorAll('input, textarea, select').forEach(input => {
+                            input.disabled = true;
+                        });
+                    }
+                });
+                
+                // Update titles
+                const adminFormTitle = document.getElementById('admin-form-title');
+                if (adminFormTitle) {
+                    adminFormTitle.textContent = `➕ AdD nEw ${category.toUpperCase()} PrOdUcT`;
+                }
+                const adminProductsTitle = document.getElementById('admin-products-title');
+                if (adminProductsTitle) {
+                    adminProductsTitle.textContent = `📋 ExIsTiNg ${category.toUpperCase()} PrOdUcTs`;
+                }
+            };
+        }
+        
+        if (typeof window.initCategoryButtons !== 'function') {
+            window.initCategoryButtons = function() {
+                const buttons = document.querySelectorAll('.admin-category-btn');
+                buttons.forEach(btn => {
+                    const category = btn.getAttribute('data-category');
+                    btn.addEventListener('click', function(e) {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        if (typeof window.switchCategory === 'function') {
+                            window.switchCategory(category);
+                        }
+                        return false;
+                    });
+                    btn.style.cursor = 'pointer';
+                });
+            };
+        }
+    </script>
+    <script src="script.js" onload="window.scriptJsLoaded = true; if(typeof checkScriptLoaded === 'function') checkScriptLoaded();"></script>
+    <script>
+        // Admin page specific initialization
+        // Wait for both DOM and script.js to be ready
+        // Define initAdminPage globally so it can be called from waitForScriptAndInit
+        function initAdminPage() {
+            // Use the centralized category button initialization
+            if (typeof window.initCategoryButtons === 'function') {
+                window.initCategoryButtons();
+            } else {
+                // Fallback: manually initialize buttons
+                const categoryButtons = document.querySelectorAll('.admin-category-btn');
+                categoryButtons.forEach(btn => {
+                    const category = btn.getAttribute('data-category');
+                    btn.addEventListener('click', function(e) {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        if (typeof window.switchCategory === 'function') {
+                            window.switchCategory(category);
+                        } else {
+                            alert('switchCategory not loaded. Please refresh.');
+                        }
+                        return false;
+                    });
+                });
+            }
+            
+            // Initialize admin panel category
+            if (typeof window.switchCategory === 'function') {
+                window.switchCategory('coffee');
+            } else {
+                // If function not available, try again after a delay
+                setTimeout(initAdminPage, 500);
+                return;
+            }
+            
+            // Initialize promo code add button
+            const promoAddBtn = document.getElementById('admin-promocode-add-btn');
+            if (promoAddBtn) {
+                promoAddBtn.setAttribute('onclick', 'if(typeof window.showPromoCodeForm === "function") { window.showPromoCodeForm(); } else { var form = document.getElementById("admin-promocode-form-container"); if(form) form.style.display = "block"; } return false;');
+                promoAddBtn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    if (typeof window.showPromoCodeForm === 'function') {
+                        window.showPromoCodeForm();
+                    } else {
+                        const formContainer = document.getElementById('admin-promocode-form-container');
+                        if (formContainer) {
+                            formContainer.style.display = 'block';
+                        }
+                    }
+                });
+            }
+            
+            // Load promo codes
+            if (typeof renderAdminPromoCodesList === 'function') {
+                setTimeout(() => {
+                    renderAdminPromoCodesList();
+                }, 500);
+            }
+            
+            // Ensure form is visible
+            const formSection = document.getElementById('admin-form-section');
+            if (formSection) {
+                formSection.style.display = 'block';
+                formSection.style.visibility = 'visible';
+            }
+        }
+        
+        // Make it globally accessible
+        window.initAdminPage = initAdminPage;
+        
+        function waitForScriptAndInit() {
+            // Always check current state
+            checkScriptLoaded();
+            
+            // Check if script.js has loaded and defined the functions
+            const hasSwitchCategory = typeof window.switchCategory === 'function';
+            const hasInitButtons = typeof window.initCategoryButtons === 'function';
+            
+            if (hasSwitchCategory && hasInitButtons) {
+                // Clear the interval if still running
+                if (window.scriptJsCheckInterval) {
+                    clearInterval(window.scriptJsCheckInterval);
+                    window.scriptJsCheckInterval = null;
+                }
+                initAdminPage();
+            } else {
+                // Try up to 50 times (5 seconds total)
+                if (!window.scriptWaitCount) window.scriptWaitCount = 0;
+                window.scriptWaitCount++;
+                
+                if (window.scriptWaitCount > 50) {
+                    // Clear the interval
+                    if (window.scriptJsCheckInterval) {
+                        clearInterval(window.scriptJsCheckInterval);
+                        window.scriptJsCheckInterval = null;
+                    }
+                    
+                    // Try to define minimal fallback functions
+                    if (typeof window.switchCategory !== 'function') {
+                        window.switchCategory = function(category) {
+                            document.querySelectorAll('.admin-category-btn').forEach(btn => {
+                                btn.classList.remove('active');
+                                if (btn.getAttribute('data-category') === category) {
+                                    btn.classList.add('active');
+                                }
+                            });
+                            document.querySelectorAll('.admin-category-fields').forEach(field => {
+                                field.classList.remove('active');
+                                if (field.getAttribute('data-category') === category) {
+                                    field.classList.add('active');
+                                }
+                            });
+                        };
+                    }
+                    if (typeof window.initCategoryButtons !== 'function') {
+                        window.initCategoryButtons = function() {
+                            document.querySelectorAll('.admin-category-btn').forEach(btn => {
+                                btn.addEventListener('click', function(e) {
+                                    e.preventDefault();
+                                    const cat = this.getAttribute('data-category');
+                                    if (typeof window.switchCategory === 'function') {
+                                        window.switchCategory(cat);
+                                    }
+                                });
+                            });
+                        };
+                    }
+                    
+                    // Now try to initialize
+                    if (typeof window.switchCategory === 'function' && typeof window.initCategoryButtons === 'function') {
+                        initAdminPage();
+                    } else {
+                        alert('Error: Could not load required scripts. Please refresh the page.');
+                    }
+                    return;
+                }
+                
+                setTimeout(waitForScriptAndInit, 100);
+            }
+        }
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            // Check authentication
+            const ADMIN_EMAIL = 'barista.ondrej@gmail.com';
+            const authData = localStorage.getItem('adminAuth');
+            let isAuthenticated = false;
+            
+            if (authData) {
+                try {
+                    const auth = JSON.parse(authData);
+                    if (auth.email === ADMIN_EMAIL) {
+                        isAuthenticated = true;
+                    }
+                } catch(e) {}
+            }
+            
+            // If not authenticated, show test mode option
+            if (!isAuthenticated && !window.location.search.includes('test=true')) {
+                const testMode = confirm('Not signed in. Click OK to access test mode, or Cancel to go back and sign in.');
+                if (testMode) {
+                    window.location.href = '/admin.html?test=true';
+                    return;
+                } else {
+                    window.location.href = '/';
+                    return;
+                }
+            }
+            
+            // Start waiting for script.js to load
+            waitForScriptAndInit();
+        });
+        
+        // Also check immediately if DOM is already loaded
+        if (document.readyState !== 'loading') {
+            // DOM already loaded, start waiting for script.js
+            waitForScriptAndInit();
+        }
+    </script>
+</body>
+</html>
+
